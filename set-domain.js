@@ -1,5 +1,5 @@
 // Run by Vercel at build time:
-// 1. writes your real address into the link preview tags
+// 1. writes your real address into the link preview tags (index.html and invite.html)
 // 2. creates one page per guest (/g/code) so each link previews with the guest's name
 const fs = require('fs');
 
@@ -13,6 +13,7 @@ const { GUEST_LISTS, guestCode } = new Function(
 
 const page = fs.readFileSync('index.html', 'utf8').replaceAll('__SITE__', site);
 fs.writeFileSync('index.html', page);
+fs.writeFileSync('invite.html', fs.readFileSync('invite.html', 'utf8').replaceAll('__SITE__', site));
 
 const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
