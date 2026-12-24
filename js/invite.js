@@ -15,13 +15,16 @@ const linkFor = (name) => {
 };
 
 // the text a guest receives, readable even if the app shows no preview
-const messageFor = (name) => `សូមគោរពអញ្ជើញ ${name}
+const captionFor = (name) => `សូមគោរពអញ្ជើញ ${name}
 ចូលរួមពិធីមង្គលការ គង់ វន្នី និង ឈួន វឌ្ឍនី
 📅 ថ្ងៃសៅរ៍ ទី១៦ ខែមករា ឆ្នាំ២០២៧
 🕔 វេលាម៉ោង ៥:០០ ល្ងាច
 📍 ភោជនីយដ្ឋាន លីមាន ក្រុងសិរីសោភ័ណ ខេត្តបន្ទាយមានជ័យ
 
-សូមចុចលើ Link ខាងក្រោម ដើម្បីបើកសំបុត្រអញ្ជើញ៖
+សូមចុចលើ Link ខាងក្រោម ដើម្បីបើកសំបុត្រអញ្ជើញ៖`;
+
+// Telegram: caption and link in one message
+const messageFor = (name) => `${captionFor(name)}
 ${linkFor(name)}`;
 
 async function copy(text, button) {
@@ -46,11 +49,21 @@ function createRow(name) {
   const row = document.createElement('li');
   const label = document.createElement('span');
   label.textContent = name;
-  row.append(
-    label,
-    createButton('ចម្លងសារ', (button) => copy(messageFor(name), button)),
-    createButton('Link', (button) => copy(linkFor(name), button)),
+  const actions = document.createElement('div');
+  const telegram = createButton('Telegram', (button) => copy(messageFor(name), button));
+  telegram.className = 'telegram';
+  // Messenger: caption and link are sent as two messages, so the link stays clickable
+  const messenger = document.createElement('div');
+  const title = document.createElement('b');
+  messenger.className = 'messenger';
+  title.textContent = 'Messenger';
+  messenger.append(
+    title,
+    createButton('ចម្លងសារ', (button) => copy(captionFor(name), button)),
+    createButton('ចម្លង Link', (button) => copy(linkFor(name), button)),
   );
+  actions.append(telegram, messenger);
+  row.append(label, actions);
   return row;
 }
 

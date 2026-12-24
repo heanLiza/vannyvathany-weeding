@@ -9,6 +9,12 @@ details { margin-top: 14px; padding: 10px 14px; border-radius: 14px; background:
 summary { cursor: pointer; font-family: 'Moul', serif; }
 details > button { margin-top: 8px; }
 ol, ul { list-style-position: inside; }
-li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid #c9a23655; }
+li { padding: 8px 0; border-bottom: 1px solid #c9a23655; }
 li span { overflow-wrap: anywhere; }
+li div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.hint { margin-top: 12px; font-size: 13px; }
+.telegram { background: #229ed9; color: #fff; }
+.messenger { display: flex; align-items: center; gap: 6px; width: 100%; padding: 6px 8px; border-radius: 12px; background: #a033ff22; }
+.messenger b { margin-right: auto; color: #7a1fd0; font-size: 13px; }
+.messenger button { background: #a033ff; color: #fff; }
 li[hidden] { display: none; }

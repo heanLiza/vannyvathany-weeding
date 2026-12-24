@@ -166,6 +166,24 @@ JJ. Liman Hai and Husband
 Sou Heang
 `,
   },
+    {
+    title: 'List 4 · ភ្ញៀវនៅភ្នំពេញ ',
+    names: `
+B.Pho Net 
+Oun.Ly Phannith 
+Mrs.Srey Pov 
+Oun.Kong Kannika 
+Mrs.Ghech Hour 
+Sister.Nak Chhorvin 
+Sister.Lyhov Long with Daddy 
+Mr.Sen Chamroeun and Honey
+Mr.Yet Ratana
+Mrs.Sna Channa 
+ពិដោរ​ នឹង​ស្វាមី
+​B.Leng Sengrang
+Mrs.Tan Kimly
+`,
+  },
 ].map((list) => ({ ...list, names: list.names.trim().split('\n') }));
 
 // Short code made from the name, used in links: ?g=code
