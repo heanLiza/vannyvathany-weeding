@@ -1,14 +1,28 @@
-// Builds one personal link per guest
+// Builds one personal link and invitation message per guest
 const $ = (selector) => document.querySelector(selector);
 
 const linkFor = (name) => {
-  const url = new URL($('#site').value.trim() || 'index.html', location.href);
-  if (url.protocol !== 'file:' && url.pathname.endsWith('/index.html')) url.pathname = url.pathname.slice(0, -'index.html'.length);
-  // listed names get a short code; a typed name has to travel inside the link
-  if (findGuest(guestCode(name))) url.searchParams.set('g', guestCode(name));
-  else url.searchParams.set('to', name);
-  return url.href;
+  const base = new URL($('#site').value.trim() || 'index.html', location.href);
+  const code = guestCode(name);
+  const listed = Boolean(findGuest(code));
+  const local = base.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(base.hostname);
+
+  // on the real site, each listed guest has their own page with their own link preview
+  if (listed && !local) return new URL(`g/${code}`, base).href;
+
+  base.searchParams.set(listed ? 'g' : 'to', listed ? code : name);
+  return base.href;
 };
+
+// the text a guest receives, readable even if the app shows no preview
+const messageFor = (name) => `សូមគោរពអញ្ជើញ ${name}
+ចូលរួមពិធីមង្គលការ គង់ វន្នី និង ឈួន វឌ្ឍនី
+📅 ថ្ងៃសៅរ៍ ទី១៦ ខែមករា ឆ្នាំ២០២៧
+🕔 វេលាម៉ោង ៥:០០ ល្ងាច
+📍 ភោជនីយដ្ឋាន លីមាន ក្រុងសិរីសោភ័ណ ខេត្តបន្ទាយមានជ័យ
+
+សូមចុចលើ Link ខាងក្រោម ដើម្បីបើកសំបុត្រអញ្ជើញ៖
+${linkFor(name)}`;
 
 async function copy(text, button) {
   const label = button.textContent;
@@ -32,7 +46,11 @@ function createRow(name) {
   const row = document.createElement('li');
   const label = document.createElement('span');
   label.textContent = name;
-  row.append(label, createButton('ចម្លង Link', (button) => copy(linkFor(name), button)));
+  row.append(
+    label,
+    createButton('ចម្លងសារ', (button) => copy(messageFor(name), button)),
+    createButton('Link', (button) => copy(linkFor(name), button)),
+  );
   return row;
 }
 
@@ -43,7 +61,7 @@ GUEST_LISTS.forEach(({ title, names }) => {
   summary.textContent = `${title} (${names.length})`;
   list.append(...names.map(createRow));
   const copyAll = createButton('ចម្លងទាំងអស់', (button) =>
-    copy(names.map((name) => `${name}\n${linkFor(name)}`).join('\n\n'), button));
+    copy(names.map(messageFor).join('\n\n———\n\n'), button));
   section.append(summary, copyAll, list);
   $('#lists').append(section);
 });
