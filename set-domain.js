@@ -111,4 +111,10 @@ for (const name of GUEST_LISTS.flatMap((list) => list.names)) {
   fs.writeFileSync(`${outputDir}/index.html`, guestPage);
 }
 
-console.log(`Generated ${GUEST_LISTS.flatMap((list) => list.names).length} guest invitation pages for ${site}`);
+// TEST: a text-only preview page at /test
+const testPage = setMeta(
+  addRootBase(page).replace(/<meta[^>]+(og:image|twitter:card)[^>]*>\s*/g, ''),
+  'property', 'og:url', `${site}/test`,
+);
+fs.mkdirSync('test', { recursive: true });
+fs.writeFileSync('test/index.html', testPage);
