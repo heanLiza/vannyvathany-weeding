@@ -14,6 +14,9 @@ const linkFor = (name) => {
   return base.href;
 };
 
+// Messenger gets the text-only page (/m/code) instead of the picture page
+const messengerLinkFor = (name) => linkFor(name).replace('/g/', '/m/');
+
 // the text a guest receives, readable even if the app shows no preview
 const captionFor = (name) => `សូមគោរពអញ្ជើញ ${name}
 ចូលរួមពិធីមង្គលការ គង់ វន្នី និង ឈួន វឌ្ឍនី
@@ -60,7 +63,7 @@ function createRow(name) {
   messenger.append(
     title,
     createButton('ចម្លងសារ', (button) => copy(captionFor(name), button)),
-    createButton('ចម្លង Link', (button) => copy(linkFor(name), button)),
+    createButton('ចម្លង Link', (button) => copy(messengerLinkFor(name), button)),
   );
   actions.append(telegram, messenger);
   row.append(label, actions);

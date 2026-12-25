@@ -97,9 +97,9 @@ createApp({
     }
     addEventListener('pointerdown', unlockMusic);
 
-    // the guest name comes from the link: /g/code or ?g=code (or ?to=Name for a name not in the list)
+    // the guest name comes from the link: /g/code, /m/code or ?g=code (or ?to=Name for a name not in the list)
     const params = new URLSearchParams(location.search);
-    const code = params.get('g') || location.pathname.match(/\/g\/([a-z0-9]+)/)?.[1];
+    const code = params.get('g') || location.pathname.match(/\/[gm]\/([a-z0-9]+)/)?.[1];
     const guest = findGuest(code) || params.get('to') || DEFAULT_GUEST;
 
     return {

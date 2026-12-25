@@ -1,6 +1,8 @@
 // Vercel build script.
-// Creates one static invitation page per guest so Messenger and Telegram
+// Creates static invitation pages per guest so Messenger and Telegram
 // can read the correct Open Graph tags before the Vue app starts.
+//   /g/code  preview with picture (Telegram)
+//   /m/code  text-only preview (Messenger)
 
 const fs = require('fs');
 
@@ -57,6 +59,13 @@ function addRootBase(html) {
   return html.replace('<head>', '<head>\n  <base href="/">');
 }
 
+const removeImageTags = (html) => html.replace(/<meta[^>]+(og:image|twitter:card)[^>]*>\s*/g, '');
+
+function writePage(folder, html) {
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(`${folder}/index.html`, html);
+}
+
 const imageUrl = `${site}/images/share.jpg`;
 const description =
   'សូមគោរពអញ្ជើញចូលរួមពិធីមង្គលការ គង់ វន្នី និង ឈួន វឌ្ឍនី ថ្ងៃសៅរ៍ ទី១៦ ខែមករា ឆ្នាំ២០២៧ វេលាម៉ោង ៥:០០ ល្ងាច នៅភោជនីយដ្ឋាន លីមាន ក្រុងសិរីសោភ័ណ ខេត្តបន្ទាយមានជ័យ';
@@ -83,38 +92,26 @@ invitePage = setMeta(
 );
 fs.writeFileSync('invite.html', invitePage);
 
-// Generate a separate, crawlable HTML document for every guest link.
+// Generate separate, crawlable HTML documents for every guest.
 for (const name of GUEST_LISTS.flatMap((list) => list.names)) {
   const code = guestCode(name);
   const guestTitle = `សូមគោរពអញ្ជើញ ${name}`;
-  const guestUrl = `${site}/g/${code}`;
 
   let guestPage = addRootBase(page);
   guestPage = setTitle(guestPage, guestTitle);
   guestPage = setMeta(guestPage, 'property', 'og:title', guestTitle);
   guestPage = setMeta(guestPage, 'property', 'og:description', description);
-  guestPage = setMeta(guestPage, 'property', 'og:url', guestUrl);
-  guestPage = setMeta(guestPage, 'property', 'og:image', imageUrl);
-  guestPage = setMeta(guestPage, 'property', 'og:image:secure_url', imageUrl);
-  guestPage = setMeta(guestPage, 'property', 'og:image:type', 'image/jpeg');
-  guestPage = setMeta(guestPage, 'property', 'og:image:width', '1200');
-  guestPage = setMeta(guestPage, 'property', 'og:image:height', '630');
+  guestPage = setMeta(guestPage, 'property', 'og:url', `${site}/g/${code}`);
   guestPage = setMeta(
     guestPage,
     'property',
     'og:image:alt',
     'សំបុត្រអញ្ជើញមង្គលការ វន្នី និង វឌ្ឍនី',
   );
+  writePage(`g/${code}`, guestPage);
 
-  const outputDir = `g/${code}`;
-  fs.mkdirSync(outputDir, { recursive: true });
-  fs.writeFileSync(`${outputDir}/index.html`, guestPage);
+  // text-only copy for Messenger
+  writePage(`m/${code}`, setMeta(removeImageTags(guestPage), 'property', 'og:url', `${site}/m/${code}`));
 }
 
-// TEST: a text-only preview page at /test
-const testPage = setMeta(
-  addRootBase(page).replace(/<meta[^>]+(og:image|twitter:card)[^>]*>\s*/g, ''),
-  'property', 'og:url', `${site}/test`,
-);
-fs.mkdirSync('test', { recursive: true });
-fs.writeFileSync('test/index.html', testPage);
+console.log(`Generated ${GUEST_LISTS.flatMap((list) => list.names).length} guest invitation pages for ${site}`);
